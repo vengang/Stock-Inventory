@@ -22,6 +22,8 @@ class ProductController extends Controller
     // creaete product
     public function store(Request $request)
     {
+        $this->normalizeImgUrlInput($request);
+
         $validated = $request->validate([
             'category_id' => ['required', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:150'],
@@ -29,6 +31,7 @@ class ProductController extends Controller
             'model' => ['required', 'string', 'max:100'],
             'sku' => ['required', 'string', 'max:50', 'unique:products,sku'],
             'price' => ['required', 'numeric', 'min:0'],
+            'img_url' => ['nullable', 'url:http,https', 'max:2048'],
             'description' => ['nullable', 'string'],
         ]);
         // new product start with zero stock
@@ -56,6 +59,8 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product)
     {
+        $this->normalizeImgUrlInput($request);
+
         $validated = $request->validate([
             'category_id' => ['sometimes', 'required', 'exists:categories,id'],
             'name' => ['sometimes', 'required', 'string', 'max:150'],
@@ -69,6 +74,7 @@ class ProductController extends Controller
                 Rule::unique('products', 'sku')->ignore($product->id),
             ],
             'price' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'img_url' => ['sometimes', 'nullable', 'url:http,https', 'max:2048'],
             'description' => ['sometimes', 'nullable', 'string'],
         ]);
         $product->update($validated);
@@ -94,5 +100,15 @@ class ProductController extends Controller
         return response()->json([
             'message' => 'Product deleted successfully.',
         ]);
+    }
+
+    /**
+     * Accept camelCase `imgUrl` as an alias for `img_url` when `img_url` is omitted.
+     */
+    private function normalizeImgUrlInput(Request $request): void
+    {
+        if (! $request->exists('img_url') && $request->exists('imgUrl')) {
+            $request->merge(['img_url' => $request->input('imgUrl')]);
+        }
     }
 }

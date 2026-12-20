@@ -30,17 +30,19 @@ return new class extends Migration
             $table->timestamps();
         });
         // database integrity constraints
-        DB::statement("
-            ALTER TABLE stock_transactions
-            ADD CONSTRAINT stock_transactions_type_check
-            CHECK (type IN ('IN', 'OUT'))
-        ");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("
+                ALTER TABLE stock_transactions
+                ADD CONSTRAINT stock_transactions_type_check
+                CHECK (type IN ('IN', 'OUT'))
+            ");
 
-        DB::statement("
-            ALTER TABLE stock_transactions
-            ADD CONSTRAINT stock_transactions_quantity_check
-            CHECK (quantity > 0)
-        ");
+            DB::statement("
+                ALTER TABLE stock_transactions
+                ADD CONSTRAINT stock_transactions_quantity_check
+                CHECK (quantity > 0)
+            ");
+        }
     }
 
     /**

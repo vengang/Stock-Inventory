@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 // use Nette\Schema\ValidationException;
 use Illuminate\Validation\ValidationException;
+
 class StockTransactionController extends Controller
 {
     // list stock transaction history 
-    public function index()
+    public function index(Request $request)
     {
+
         $transactions = StockTransaction::with([
             'product',
             'creator',

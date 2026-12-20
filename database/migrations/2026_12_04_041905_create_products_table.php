@@ -32,9 +32,11 @@ return new class extends Migration
         });
 
         // PostgreSQL data integrity constraints
-        DB::statement('ALTER TABLE products ADD CONSTRAINT products_price_check CHECK (price >= 0)');
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE products ADD CONSTRAINT products_price_check CHECK (price >= 0)');
 
-        DB::statement('ALTER TABLE products ADD CONSTRAINT products_quantity_check CHECK (quantity >= 0)');
+            DB::statement('ALTER TABLE products ADD CONSTRAINT products_quantity_check CHECK (quantity >= 0)');
+        }
     }
 
     public function down(): void
