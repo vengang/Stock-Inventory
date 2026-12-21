@@ -4,6 +4,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StockTransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:admin,staff')->group(function () {
 
         // product routes - view
+        Route::get('/products/low-stock', [ProductController::class, 'lowStock']);
         Route::get('/products', [ProductController::class, 'index']);
         Route::get('/products/{product}', [ProductController::class, 'show']);
 
@@ -34,6 +36,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // stock IN and OUT
         Route::post('/stock-transactions', [StockTransactionController::class, 'store']);
+
+        // reports (daily, monthly, yearly)
+        Route::get('/reports/stock', [ReportController::class, 'stock']);
     });
 
     // admin only

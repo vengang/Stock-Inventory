@@ -19,6 +19,33 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
+    // display products with low or zero stock
+    public function lowStock(Request $request)
+    {
+        $validated = $request->validate([
+            'threshold' => ['sometimes', 'integer', 'min:0', 'max:1000'],
+        ]);
+
+        $threshold = (int) ($validated['threshold'] ?? 5);
+
+        $products = Product::with('category')
+            ->where('quantity', '<=', $threshold)
+            ->orderBy('quantity')
+            ->orderBy('name')
+            ->get();
+
+        $outOfStockCount = $products->where('quantity', '<=', 0)->count();
+        $lowStockCount = $products->where('quantity', '>', 0)->count();
+
+        return response()->json([
+            'threshold' => $threshold,
+            'total_count' => $products->count(),
+            'out_of_stock_count' => $outOfStockCount,
+            'low_stock_count' => $lowStockCount,
+            'data' => $products,
+        ]);
+    }
+
     // creaete product
     public function store(Request $request)
     {
